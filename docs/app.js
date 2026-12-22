@@ -1,5 +1,6 @@
 import { capacidad, totales, ordenar, siguienteLetra, guardarRack, mover, borrarRack } from "./logic.js";
 import { crearStore } from "./store.js";
+import { iniciarCalculadora } from "./calc.js";
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString("es-MX");
@@ -167,11 +168,14 @@ $("r-borrar").onclick = () => {
   if (b.textContent !== pregunta) { b.textContent = pregunta; return; }
   enviar($("d-rack"), (r) => borrarRack(r, id), (_, antes) => ({ type: "baja", rack: name, delta: -(antes[id] ? antes[id].count : 0), count: 0 }));
 };
+const abrirCalc = iniciarCalculadora();
+$("abrir-calc").onclick = () => abrirCalc();
+document.querySelectorAll(".con-calc").forEach((b) => (b.onclick = () => abrirCalc($(b.dataset.para))));
 document.querySelectorAll(".cerrar").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
 
 // La app de Android llama esto con el botón "atrás".
 window.cerrarDialogo = () => {
-  const d = document.querySelector("dialog[open]");
+  const d = [...document.querySelectorAll("dialog[open]")].pop(); // la calculadora va encima
   if (d) d.close();
   return !!d;
 };

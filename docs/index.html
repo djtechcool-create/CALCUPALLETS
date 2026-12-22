@@ -14,6 +14,7 @@
   <div class="barra-top">
     <h1>CalcuPallets</h1>
     <span id="conexion" role="status"></span>
+    <button id="abrir-calc">Calculadora</button>
   </div>
   <div class="resumen">
     <p class="grande"><b id="t-ocupados">0</b> <span>pallets de <span id="t-total">0</span></span></p>
@@ -40,6 +41,7 @@
   <h2 id="m-titulo"></h2>
   <p id="m-estado"></p>
   <label>¿Cuántos pallets?<input id="m-n" inputmode="numeric" autocomplete="off" maxlength="4"></label>
+  <button type="button" class="con-calc" data-para="m-n">Calcular la cantidad</button>
   <div class="rapidos" id="m-rapidos"></div>
   <p class="previa" id="m-previa"></p>
   <p class="error" role="alert"></p>
@@ -59,6 +61,15 @@
   <p class="error" role="alert"></p>
   <div class="acciones"><button type="button" class="cerrar">Cancelar</button><button type="submit" class="principal">Guardar</button></div>
   <button type="button" id="r-borrar" class="borrar">Quitar este rack</button>
+</form></dialog>
+
+<dialog id="d-calc"><form method="dialog" novalidate>
+  <h2>Calculadora</h2>
+  <input id="c-texto" inputmode="none" autocomplete="off" aria-label="Operación" placeholder="Ej. 4×10+6">
+  <p id="c-res" role="status"></p>
+  <div id="c-teclas"><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="÷" class="op">÷</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="×" class="op">×</button><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="−" class="op">−</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" data-k="⌫" aria-label="Borrar uno">⌫</button><button type="button" data-k="+" class="op">+</button><button type="button" data-k="C">C</button><button type="button" data-k="=" class="igual">=</button></div>
+  <button type="button" id="c-usar" class="principal">Usar resultado</button>
+  <button type="button" class="cerrar">Cerrar</button>
 </form></dialog>
 
 <script src="vendor/firebase-app-compat.js"></script>

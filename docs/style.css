@@ -46,3 +46,12 @@ input{font:inherit;font-size:20px;width:100%;min-height:50px;padding:8px 12px;bo
 .rapidos{display:flex;flex-wrap:wrap;gap:8px}.rapidos button{flex:1}
 .previa{color:var(--suave);min-height:1.4em}.error{color:var(--mal);font-weight:600}.error:empty{display:none}
 .borrar{color:var(--mal);border-color:transparent}
+.barra-top{gap:8px 14px;flex-wrap:wrap}.barra-top h1{flex:1}
+#abrir-calc{background:none;color:#fff;border-color:#ffffff66;min-height:44px}
+.con-calc{min-height:44px}
+#c-texto{font-size:28px;text-align:right}
+#c-res{font-size:34px;line-height:42px;font-weight:700;text-align:right;min-height:42px;overflow-wrap:anywhere}
+#c-teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#c-teclas button{font-size:22px;min-height:54px;padding:0;touch-action:manipulation}
+#c-teclas .op{color:var(--poste);background:#ffd9b5;border-color:#ffd9b5}
+#c-teclas .igual{grid-column:span 3;background:var(--viga);border-color:var(--viga);color:#1d1000}

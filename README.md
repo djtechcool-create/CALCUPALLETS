@@ -19,6 +19,6 @@ No hay usuarios: cualquiera que tenga el link puede ver y cambiar el conteo.
 ## Para desarrollar
 
 - `docs/` es la app completa (la página). La app de Android solo abre esa página, así que los cambios llegan sin reinstalar.
-- Pruebas: `node --test test/logic.test.mjs`
+- Pruebas: `node --test test/*.test.mjs`
 - APK: con `ANDROID_HOME`, `CALCU_KEYSTORE` y `CALCU_KEYSTORE_PASS` definidos, `gradle assembleRelease` dentro de `android/`, y copiar el resultado a `docs/CalcuPallets.apk`.
 - La llave de firma no está aquí porque el repositorio es público. Sin ella, un APK nuevo obliga a desinstalar el anterior.
