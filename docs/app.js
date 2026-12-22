@@ -1,4 +1,4 @@
-import { capacidad, totales, ordenar, siguienteLetra, guardarRack, mover, borrarRack } from "./logic.js";
+import { capacidad, totales, ordenar, siguienteLetra, guardarRack, mover, cambiarCajas, borrarRack } from "./logic.js";
 import { crearStore } from "./store.js";
 import { iniciarCalculadora } from "./calc.js";
 
@@ -36,6 +36,12 @@ function tarjeta(r) {
   const libres = cap - r.count;
   const info = el("p", "info");
   info.append(el("span", "", medida), el("b", "", libres ? s(libres, "libre", "libres") : "Lleno"));
+  const cajas = el("div", "cajas"), cambiar = el("button", "editar", "Cambiar");
+  const textoCajas = el("p", "", "Cajas sueltas: ");
+  textoCajas.append(el("b", "", num(r.boxes || 0)));
+  cambiar.setAttribute("aria-label", "Cambiar cajas sueltas del rack " + r.name);
+  cambiar.onclick = () => abrirCajas(r.id);
+  cajas.append(textoCajas, cambiar);
   const bot = el("div", "botones");
   const sacar = el("button", "", "Sacar"), meter = el("button", "principal", "Meter");
   sacar.setAttribute("aria-label", "Sacar pallets del rack " + r.name);
@@ -44,13 +50,14 @@ function tarjeta(r) {
   sacar.onclick = () => abrirMover(r.id, -1);
   meter.onclick = () => abrirMover(r.id, 1);
   bot.append(sacar, meter);
-  art.append(cab, viga, info, bot);
+  art.append(cab, viga, info, bot, cajas);
   return art;
 }
 
 const textoMov = (m) => ({
   entrada: `Entraron ${num(Math.abs(m.delta))}`, salida: `Salieron ${num(Math.abs(m.delta))}`,
-  alta: "Rack agregado", baja: "Rack quitado", ajuste: "Rack modificado",
+  "cajas-entrada": `Entraron ${s(Math.abs(m.delta), "caja", "cajas")}`, "cajas-salida": `Salieron ${s(Math.abs(m.delta), "caja", "cajas")}`,
+  "cajas-ajuste": "Total de cajas corregido", alta: "Rack agregado", baja: "Rack quitado", ajuste: "Rack modificado",
 }[m.type] || "Cambio");
 
 function pintar(d) {
@@ -59,6 +66,7 @@ function pintar(d) {
   $("t-ocupados").textContent = num(t.ocupados);
   $("t-total").textContent = num(t.total);
   $("t-libres").textContent = num(t.libres);
+  $("t-cajas").textContent = num(t.cajas);
   $("t-barra").style.width = pct(t.ocupados, t.total);
   const lista = ordenar(racks);
   $("vacio").hidden = lista.length > 0;
@@ -71,6 +79,7 @@ function pintar(d) {
     return li;
   }));
   if (actual && $("d-mover").open) previaMover();
+  if (rackCajas && $("d-cajas").open) estadoCajas();
   bloquear();
 }
 
@@ -90,7 +99,7 @@ function estado(c) {
 function avisar(t) { $("aviso").textContent = t; $("aviso").hidden = !t; }
 
 async function enviar(dlg, op, mov) {
-  const err = dlg.querySelector(".error"), botones = dlg.querySelectorAll(".acciones .principal, .borrar");
+  const err = dlg.querySelector(".error"), botones = dlg.querySelectorAll(".acciones .principal, .borrar, .guardar");
   if (conexion === "conectando") { err.textContent = "Sin conexión. Espera a que vuelva el internet para guardar."; return; }
   err.textContent = "";
   botones.forEach((b) => (b.disabled = true));
@@ -134,6 +143,31 @@ $("d-mover").querySelector("form").onsubmit = (ev) => {
     (r) => ({ type: signo > 0 ? "entrada" : "salida", rack: r[id].name, delta, count: r[id].count }));
 };
 
+let rackCajas = null;
+function estadoCajas() {
+  const r = racks[rackCajas];
+  if (!r) { $("d-cajas").close(); return; }
+  $("k-titulo").textContent = "Cajas sueltas del rack " + r.name;
+  $("k-estado").textContent = `Hay ${s(r.boxes || 0, "caja", "cajas")}. No cuentan como pallets.`;
+}
+function abrirCajas(id) {
+  rackCajas = id;
+  $("k-n").value = "";
+  $("d-cajas").querySelector(".error").textContent = "";
+  estadoCajas();
+  $("d-cajas").showModal();
+  $("k-n").focus();
+}
+function guardarCajas(modo) {
+  const id = rackCajas, n = leer("k-n"), de = (racks) => (racks[id] && racks[id].boxes) || 0;
+  enviar($("d-cajas"), (r) => cambiarCajas(r, id, modo, n), (r, antes) => ({
+    type: { 1: "cajas-entrada", "-1": "cajas-salida", 0: "cajas-ajuste" }[modo],
+    rack: r[id].name, delta: de(r) - de(antes), count: de(r),
+  }));
+}
+$("d-cajas").querySelectorAll(".guardar[type=button]").forEach((b) => (b.onclick = () => guardarCajas(Number(b.dataset.modo))));
+$("d-cajas").querySelector("form").onsubmit = (ev) => { ev.preventDefault(); guardarCajas(1); };
+
 let editando = null;
 function abrirRack(r) {
   editando = r || null;
@@ -163,8 +197,8 @@ $("d-rack").querySelector("form").onsubmit = (ev) => {
     (r, antes) => ({ type: previo ? "ajuste" : "alta", rack: r[id].name, delta: r[id].count - (antes[id] ? antes[id].count : 0), count: r[id].count }));
 };
 $("r-borrar").onclick = () => {
-  const { id, name } = editando, b = $("r-borrar"), hay = racks[id] ? racks[id].count : 0;
-  const pregunta = `Toca otra vez para quitar el rack ${name}` + (hay ? ` y sus ${num(hay)} pallets` : "");
+  const { id, name } = editando, b = $("r-borrar"), hay = racks[id] ? racks[id].count : 0, sueltas = (racks[id] && racks[id].boxes) || 0;
+  const pregunta = `Toca otra vez para quitar el rack ${name}` + (hay ? ` con ${num(hay)} pallets` : "") + (sueltas ? ` y ${num(sueltas)} cajas sueltas` : "");
   if (b.textContent !== pregunta) { b.textContent = pregunta; return; }
   enviar($("d-rack"), (r) => borrarRack(r, id), (_, antes) => ({ type: "baja", rack: name, delta: -(antes[id] ? antes[id].count : 0), count: 0 }));
 };

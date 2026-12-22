@@ -49,6 +49,7 @@ input{font:inherit;font-size:20px;width:100%;min-height:50px;padding:8px 12px;bo
 .barra-top{gap:8px 14px;flex-wrap:wrap}.barra-top h1{flex:1}
 #abrir-calc{background:none;color:#fff;border-color:#ffffff66;min-height:44px}
 .con-calc{min-height:44px}
+.cajas{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--linea);padding-top:4px}.cajas b{font-size:20px}
 #c-texto{font-size:28px;text-align:right}
 #c-res{font-size:34px;line-height:42px;font-weight:700;text-align:right;min-height:42px;overflow-wrap:anywhere}
 #c-teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}

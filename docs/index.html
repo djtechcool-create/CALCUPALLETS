@@ -19,6 +19,7 @@
   <div class="resumen">
     <p class="grande"><b id="t-ocupados">0</b> <span>pallets de <span id="t-total">0</span></span></p>
     <p class="libres"><b id="t-libres">0</b> <span>espacios libres</span></p>
+    <p class="libres"><b id="t-cajas">0</b> <span>cajas sueltas</span></p>
   </div>
   <div class="viga"><i id="t-barra"></i></div>
 </header>
@@ -61,6 +62,17 @@
   <p class="error" role="alert"></p>
   <div class="acciones"><button type="button" class="cerrar">Cancelar</button><button type="submit" class="principal">Guardar</button></div>
   <button type="button" id="r-borrar" class="borrar">Quitar este rack</button>
+</form></dialog>
+
+<dialog id="d-cajas"><form method="dialog" novalidate>
+  <h2 id="k-titulo"></h2>
+  <p id="k-estado"></p>
+  <label>¿Cuántas cajas?<input id="k-n" inputmode="numeric" autocomplete="off" maxlength="6"></label>
+  <button type="button" class="con-calc" data-para="k-n">Calcular la cantidad</button>
+  <p class="error" role="alert"></p>
+  <div class="acciones"><button type="button" class="guardar" data-modo="-1">Sacar</button><button type="submit" class="principal guardar" data-modo="1">Meter</button></div>
+  <button type="button" class="guardar" data-modo="0">Dejar este total</button>
+  <button type="button" class="cerrar">Cancelar</button>
 </form></dialog>
 
 <dialog id="d-calc"><form method="dialog" novalidate>

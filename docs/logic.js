@@ -2,14 +2,15 @@
 // o lanza un Error con el mensaje para el usuario.
 export const PALLETS_POR_HUECO = 2;
 export const MAX = 9999;
+export const MAX_CAJAS = 999999;
 
 export const capacidad = (r) =>
   (r.positions * r.levels + r.extra) * PALLETS_POR_HUECO;
 
 export function totales(racks) {
-  let ocupados = 0, total = 0;
-  for (const r of Object.values(racks || {})) { ocupados += r.count; total += capacidad(r); }
-  return { ocupados, total, libres: total - ocupados };
+  let ocupados = 0, total = 0, cajas = 0;
+  for (const r of Object.values(racks || {})) { ocupados += r.count; total += capacidad(r); cajas += r.boxes || 0; }
+  return { ocupados, total, libres: total - ocupados, cajas };
 }
 
 export const ordenar = (racks) =>
@@ -22,9 +23,9 @@ export function siguienteLetra(racks) {
   return "";
 }
 
-const entero = (v, campo) => {
+const entero = (v, campo, max = MAX) => {
   const n = typeof v === "number" ? v : /^\d+$/.test(String(v).trim()) ? Number(v) : NaN;
-  if (!Number.isInteger(n) || n < 0 || n > MAX) throw new Error(`${campo}: escribe un número entero de 0 a ${MAX}.`);
+  if (!Number.isInteger(n) || n < 0 || n > max) throw new Error(`${campo}: escribe un número entero de 0 a ${max}.`);
   return n;
 };
 
@@ -50,6 +51,7 @@ export function guardarRack(racks, id, datos) {
     extra: entero(datos.extra, "Posiciones extra en piso"),
     count: datos.count === undefined ? (previo ? previo.count : 0) : entero(datos.count, "Pallets"),
   };
+  if (previo && previo.boxes) r.boxes = previo.boxes;
   const cap = capacidad(r);
   if (cap === 0) throw new Error("El rack no tiene espacio para ningún pallet. Revisa posiciones y niveles.");
   if (r.count > cap) throw new Error(`Con esa medida caben ${cap} pallets y hay ${r.count}.`);
@@ -65,6 +67,17 @@ export function mover(racks, id, delta) {
   if (count < 0) throw new Error(`No puedes sacar ${n}: en el rack ${r.name} hay ${r.count}.`);
   if (delta > 0 && n > libres) throw new Error(`No caben ${n}: al rack ${r.name} le quedan ${libres} espacios.`);
   return { ...racks, [id]: { ...r, count } };
+}
+
+// Las cajas sueltas van aparte: no ocupan espacio de pallets.
+// modo: 1 mete, -1 saca, 0 deja el total exacto.
+export function cambiarCajas(racks, id, modo, cantidad) {
+  const r = buscar(racks, id), hay = r.boxes || 0;
+  const n = entero(cantidad, "Cajas", MAX_CAJAS);
+  if (modo && n === 0) throw new Error("Escribe cuántas cajas.");
+  if (modo < 0 && n > hay) throw new Error(`No puedes sacar ${n}: en el rack ${r.name} hay ${hay} cajas sueltas.`);
+  const boxes = entero(modo ? hay + modo * n : n, "Total de cajas", MAX_CAJAS);
+  return { ...racks, [id]: { ...r, boxes } };
 }
 
 export function borrarRack(racks, id) {
