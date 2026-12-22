@@ -34,11 +34,14 @@ function nube(url, onDatos, onConexion, onError) {
 
   onConexion("conectando");
   firebase.database().ref(".info/connected").on("value", (s) => onConexion(s.val() ? "ok" : "conectando"));
-  // Si hubo captura en modo de prueba y la nube está vacía, se sube una sola vez.
+  // Lo capturado en modo de prueba se sube una sola vez, sin tocar los racks que ya estén en la nube.
   const previo = leerLocal();
   if (previo.racks && Object.keys(previo.racks).length) {
-    refRacks.transaction((actual) => actual || previo.racks)
-      .then(() => localStorage.removeItem(LOCAL)).catch(fallo);
+    refRacks.transaction((actual) => {
+      const nombres = new Set(Object.values(actual || {}).map((r) => r.name));
+      const nuevos = Object.entries(previo.racks).filter(([, r]) => !nombres.has(r.name));
+      return { ...actual, ...Object.fromEntries(nuevos) };
+    }, undefined, false).then(() => localStorage.removeItem(LOCAL)).catch(fallo);
   }
   refRacks.on("value", (s) => { racks = s.val() || {}; emitir(); }, fallo);
   refMoves.limitToLast(MAX_HISTORIAL).on("value", (s) => {
