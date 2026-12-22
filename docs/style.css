@@ -49,7 +49,17 @@ input{font:inherit;font-size:20px;width:100%;min-height:50px;padding:8px 12px;bo
 .barra-top{gap:8px 14px;flex-wrap:wrap}.barra-top h1{flex:1}
 #abrir-calc{background:none;color:#fff;border-color:#ffffff66;min-height:44px}
 .con-calc{min-height:44px}
-.cajas{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--linea);padding-top:4px}.cajas b{font-size:20px}
+button.cajas{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.cajas b{font-size:22px}.cajas .cambiar{margin-left:auto;text-decoration:underline;color:var(--suave)}
+/* Verde siempre mete, rojo siempre saca. */
+button.mete{background:#1b7340;border-color:#1b7340;color:#fff}button.saca{background:#b3261e;border-color:#b3261e;color:#fff}
+.botones button{padding:8px 6px}
+dialog.mete{border-top:10px solid #1b7340}dialog.saca{border-top:10px solid #b3261e}
+/* Naranja siempre es cajas sueltas. */
+button.cajas,button.de-caja{background:var(--viga);border-color:var(--viga);color:#1d1000}
+.cajas .cambiar{color:inherit}button.cajas{min-height:54px}
+#d-cajas{border-top:10px solid var(--viga)}
+#m-ok,#d-cajas .acciones button{font-size:18px;min-height:60px}
+.rapidos .todo{flex-basis:100%;margin-top:6px}
 #c-texto{font-size:28px;text-align:right}
 #c-res{font-size:34px;line-height:42px;font-weight:700;text-align:right;min-height:42px;overflow-wrap:anywhere}
 #c-teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}

@@ -36,14 +36,12 @@ function tarjeta(r) {
   const libres = cap - r.count;
   const info = el("p", "info");
   info.append(el("span", "", medida), el("b", "", libres ? s(libres, "libre", "libres") : "Lleno"));
-  const cajas = el("div", "cajas"), cambiar = el("button", "editar", "Cambiar");
-  const textoCajas = el("p", "", "Cajas sueltas: ");
-  textoCajas.append(el("b", "", num(r.boxes || 0)));
-  cambiar.setAttribute("aria-label", "Cambiar cajas sueltas del rack " + r.name);
-  cambiar.onclick = () => abrirCajas(r.id);
-  cajas.append(textoCajas, cambiar);
+  const cajas = el("button", "cajas");
+  cajas.append(el("span", "", "Cajas sueltas"), el("b", "", num(r.boxes || 0)), el("span", "cambiar", "Meter o sacar"));
+  cajas.setAttribute("aria-label", `Cajas sueltas del rack ${r.name}: ${num(r.boxes || 0)}. Cambiar`);
+  cajas.onclick = () => abrirCajas(r.id);
   const bot = el("div", "botones");
-  const sacar = el("button", "", "Sacar"), meter = el("button", "principal", "Meter");
+  const sacar = el("button", "saca", "− Sacar pallets"), meter = el("button", "mete", "+ Meter pallets");
   sacar.setAttribute("aria-label", "Sacar pallets del rack " + r.name);
   meter.setAttribute("aria-label", "Meter pallets al rack " + r.name);
   sacar.disabled = !r.count; meter.disabled = !libres;
@@ -98,14 +96,22 @@ function estado(c) {
 }
 function avisar(t) { $("aviso").textContent = t; $("aviso").hidden = !t; }
 
+let ocupado = false;
 async function enviar(dlg, op, mov) {
-  const err = dlg.querySelector(".error"), botones = dlg.querySelectorAll(".acciones .principal, .borrar, .guardar");
+  if (ocupado) return;
+  const err = dlg.querySelector(".error"), botones = dlg.querySelectorAll(".acciones .principal, #m-ok, .borrar, .guardar");
   if (conexion === "conectando") { err.textContent = "Sin conexión. Espera a que vuelva el internet para guardar."; return; }
   err.textContent = "";
+  ocupado = true;
   botones.forEach((b) => (b.disabled = true));
   try { await store.aplicar(op, mov); dlg.close(); }
   catch (e) { err.textContent = /permission/i.test(e.message) ? "Firebase no permitió guardar. Revisa las reglas de la base de datos." : e.message; }
-  finally { botones.forEach((b) => (b.disabled = false)); }
+  finally {
+    ocupado = false;
+    botones.forEach((b) => (b.disabled = false));
+    if ($("d-mover").open) previaMover();
+    if ($("d-cajas").open) estadoCajas();
+  }
 }
 
 let actual = null;
@@ -113,7 +119,7 @@ function abrirMover(id, signo) {
   actual = { id, signo };
   $("m-n").value = "";
   $("d-mover").querySelector(".error").textContent = "";
-  $("m-ok").textContent = signo > 0 ? "Meter" : "Sacar";
+  $("m-ok").className = $("d-mover").className = signo > 0 ? "mete" : "saca";
   previaMover();
   $("d-mover").showModal();
   $("m-n").focus();
@@ -122,20 +128,26 @@ function previaMover() {
   const r = racks[actual.id];
   if (!r) { $("d-mover").close(); return; }
   const cap = capacidad(r), tope = actual.signo > 0 ? cap - r.count : r.count;
-  $("m-titulo").textContent = (actual.signo > 0 ? "Meter al rack " : "Sacar del rack ") + r.name;
+  $("m-titulo").textContent = (actual.signo > 0 ? "Meter pallets al rack " : "Sacar pallets del rack ") + r.name;
   $("m-estado").textContent = `Hay ${num(r.count)} de ${num(cap)}`;
   $("m-rapidos").replaceChildren(...[...new Set([1, 5, 10, 20].filter((n) => n < tope)), tope].filter((n) => n > 0).map((n) => {
-    const b = el("button", "", n === tope ? `Todo (${num(n)})` : num(n));
+    const b = el("button", "", n === tope ? `${actual.signo > 0 ? "Llenar el rack" : "Vaciar el rack"} (${num(n)})` : num(n));
+    if (n === tope) b.className = "todo";
     b.type = "button";
     b.onclick = () => { $("m-n").value = n; previaMover(); };
     return b;
   }));
   const v = leer("m-n");
-  let t = "";
-  if (v) try { t = `Quedarán ${num(mover(racks, actual.id, actual.signo * Number(v))[actual.id].count)} de ${num(cap)}`; } catch (e) { t = e.message; }
+  // El botón dice exactamente qué va a pasar y no se puede tocar si la cantidad no es válida.
+  let t = "", vale = false;
+  if (v) try { t = `Quedarán ${num(mover(racks, actual.id, actual.signo * Number(v))[actual.id].count)} de ${num(cap)}`; vale = true; } catch (e) { t = e.message; }
   $("m-previa").textContent = t;
+  const verbo = actual.signo > 0 ? "Meter" : "Sacar";
+  $("m-ok").textContent = vale ? `${verbo} ${s(Number(v), "pallet", "pallets")}` : `${verbo} pallets`;
+  $("m-ok").disabled = ocupado || !vale;
 }
 $("m-n").oninput = previaMover;
+$("m-cajas").onclick = () => { $("d-mover").close(); abrirCajas(actual.id); };
 $("d-mover").querySelector("form").onsubmit = (ev) => {
   ev.preventDefault();
   const { id, signo } = actual, delta = signo * Number(leer("m-n"));
@@ -149,6 +161,17 @@ function estadoCajas() {
   if (!r) { $("d-cajas").close(); return; }
   $("k-titulo").textContent = "Cajas sueltas del rack " + r.name;
   $("k-estado").textContent = `Hay ${s(r.boxes || 0, "caja", "cajas")}. No cuentan como pallets.`;
+  const v = leer("k-n");
+  let aviso = "";
+  $("d-cajas").querySelectorAll(".guardar").forEach((b) => {
+    const modo = Number(b.dataset.modo);
+    let vale = false;
+    if (v) try { cambiarCajas(racks, rackCajas, modo, v); vale = true; } catch (e) { if (modo >= 0 || r.boxes) aviso = aviso || e.message; }
+    const n = vale ? s(Number(v), "caja", "cajas") : "cajas";
+    b.textContent = modo > 0 ? `Meter ${n}` : modo < 0 ? `Sacar ${n}` : vale ? `Corregir: dejar el total en ${num(Number(v))}` : "Corregir el total";
+    b.disabled = ocupado || !vale;
+  });
+  $("k-previa").textContent = aviso;
 }
 function abrirCajas(id) {
   rackCajas = id;
@@ -165,8 +188,9 @@ function guardarCajas(modo) {
     rack: r[id].name, delta: de(r) - de(antes), count: de(r),
   }));
 }
-$("d-cajas").querySelectorAll(".guardar[type=button]").forEach((b) => (b.onclick = () => guardarCajas(Number(b.dataset.modo))));
-$("d-cajas").querySelector("form").onsubmit = (ev) => { ev.preventDefault(); guardarCajas(1); };
+$("k-n").oninput = estadoCajas;
+$("d-cajas").querySelectorAll(".guardar").forEach((b) => (b.onclick = () => guardarCajas(Number(b.dataset.modo))));
+$("d-cajas").querySelector("form").onsubmit = (ev) => ev.preventDefault(); // la flecha del teclado no guarda: hay que elegir Meter o Sacar
 
 let editando = null;
 function abrirRack(r) {

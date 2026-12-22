@@ -41,12 +41,13 @@
 <dialog id="d-mover"><form method="dialog" novalidate>
   <h2 id="m-titulo"></h2>
   <p id="m-estado"></p>
+  <button type="button" id="m-cajas" class="de-caja">¿Son cajas sueltas? Toca aquí</button>
   <label>¿Cuántos pallets?<input id="m-n" inputmode="numeric" autocomplete="off" maxlength="4"></label>
   <button type="button" class="con-calc" data-para="m-n">Calcular la cantidad</button>
   <div class="rapidos" id="m-rapidos"></div>
   <p class="previa" id="m-previa"></p>
   <p class="error" role="alert"></p>
-  <div class="acciones"><button type="button" class="cerrar">Cancelar</button><button type="submit" class="principal" id="m-ok"></button></div>
+  <div class="acciones"><button type="button" class="cerrar">Cancelar</button><button type="submit" id="m-ok"></button></div>
 </form></dialog>
 
 <dialog id="d-rack"><form method="dialog" novalidate>
@@ -69,9 +70,10 @@
   <p id="k-estado"></p>
   <label>¿Cuántas cajas?<input id="k-n" inputmode="numeric" autocomplete="off" maxlength="6"></label>
   <button type="button" class="con-calc" data-para="k-n">Calcular la cantidad</button>
+  <p class="previa" id="k-previa"></p>
   <p class="error" role="alert"></p>
-  <div class="acciones"><button type="button" class="guardar" data-modo="-1">Sacar</button><button type="submit" class="principal guardar" data-modo="1">Meter</button></div>
-  <button type="button" class="guardar" data-modo="0">Dejar este total</button>
+  <div class="acciones"><button type="button" class="guardar saca" data-modo="-1"></button><button type="button" class="guardar mete" data-modo="1"></button></div>
+  <button type="button" class="guardar" data-modo="0"></button>
   <button type="button" class="cerrar">Cancelar</button>
 </form></dialog>
 
