@@ -9,7 +9,7 @@ Capacidad de un rack = (posiciones × niveles + posiciones extra en piso) × 2.
 
 ## Puesta en marcha (una sola vez)
 
-1. **Página:** en este repositorio, Settings → Pages → Branch `main`, carpeta `/docs` → Save.
+1. **Página:** en este repositorio, Settings → Pages → Source: **GitHub Actions**. Cada cambio en `main` se publica solo.
 2. **Base de datos:** en https://console.firebase.google.com crea un proyecto y dentro una **Realtime Database** en modo bloqueado.
 3. En la pestaña **Reglas** de la base, reemplaza todo por el contenido de [`database.rules.json`](database.rules.json) y publica.
 4. Copia el link de la base en [`docs/config.js`](docs/config.js).
