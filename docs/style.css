@@ -1,0 +1,48 @@
+/* Colores de un rack real: postes azules y vigas naranjas. */
+:root{--poste:#12305c;--viga:#f07c1b;--fondo:#eef1f5;--papel:#fff;--tinta:#172033;--suave:#59647a;--linea:#ccd4e0;--mal:#b3261e;--boton:#1c4a8c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fondo:#10151f;--papel:#1a2231;--tinta:#e9edf5;--suave:#a4afc3;--linea:#35415a;--mal:#ff9a92;--boton:#2f66b8;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+header{background:var(--poste);color:#fff;padding:16px max(16px,calc((100vw - 1200px)/2)) 20px}
+.barra-top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px}h2{font-size:20px}
+#conexion{font-size:14px}#conexion::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--viga)}
+#conexion.ok::before{background:#4ccb7f}
+.resumen{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:4px 20px;margin:12px 0}
+.grande b{font-size:56px;line-height:1}.libres b{font-size:26px}
+.viga{height:12px;background:var(--fondo);border:1px solid var(--linea);overflow:hidden}
+.viga i{display:block;height:100%;width:0;background:var(--viga)}
+header .viga{background:#ffffff26;border:0}
+#aviso{background:#ffe3c7;color:#4a2500;padding:10px max(16px,calc((100vw - 1200px)/2))}
+main{max-width:1232px;margin:auto;padding:20px 16px;display:grid;gap:32px}
+.titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#vacio,#sin-mov{color:var(--suave)}
+#racks{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+article{background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:14px;display:grid;gap:10px;align-content:start}
+.cab{display:flex;align-items:center;gap:12px}
+h3{background:var(--poste);color:#fff;font-size:26px;line-height:1;min-width:48px;text-align:center;padding:11px 10px;border-radius:4px;overflow-wrap:anywhere}
+h3.largo{font-size:15px;max-width:45%}
+.cifra{flex:1;color:var(--suave)}.cifra b{font-size:32px;line-height:1;color:var(--tinta)}
+.info{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--suave)}.info b{color:var(--tinta);white-space:nowrap}
+.botones,.acciones,.par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:600;min-height:48px;padding:8px 16px;border-radius:6px;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);cursor:pointer}
+button:hover{border-color:var(--suave)}
+button.principal{background:var(--boton);border-color:var(--boton);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--viga);outline-offset:2px}
+.editar{border:0;background:none;padding:8px;color:var(--suave);text-decoration:underline}
+.bloqueado article button,.bloqueado #nuevo{opacity:.45;pointer-events:none}
+ol{list-style:none;margin:12px 0 0;padding:0}
+li{display:grid;grid-template-columns:minmax(40px,auto) 1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--linea)}
+.queda{color:var(--suave)}time{grid-column:2/-1;font-size:13px;color:var(--suave)}
+@media(min-width:900px){main{grid-template-columns:1fr 320px}}
+footer{text-align:center;padding:8px 16px 32px}a{color:inherit}
+dialog{border:0;border-radius:10px;padding:20px;width:min(420px,calc(100vw - 24px));background:var(--papel);color:var(--tinta);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0a1222b3}
+form{display:grid;gap:14px}label{display:grid;gap:5px;font-size:15px}
+input{font:inherit;font-size:20px;width:100%;min-height:50px;padding:8px 12px;border:1px solid var(--suave);border-radius:6px;background:var(--papel);color:var(--tinta)}
+#m-n{font-size:36px;font-weight:700;text-align:center}
+.rapidos{display:flex;flex-wrap:wrap;gap:8px}.rapidos button{flex:1}
+.previa{color:var(--suave);min-height:1.4em}.error{color:var(--mal);font-weight:600}.error:empty{display:none}
+.borrar{color:var(--mal);border-color:transparent}

@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "calcupallets": {
+      "racks": {
+        ".read": true,
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['name','positions','levels','extra','count'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+          "positions": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0" },
+          "levels": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0" },
+          "extra": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0" },
+          "count": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= (newData.parent().child('positions').val() * newData.parent().child('levels').val() + newData.parent().child('extra').val()) * 2" },
+          "$otro": { ".validate": false }
+        }
+      },
+      "moves": {
+        ".read": true,
+        "$id": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['type','rack','delta','count','t'])",
+          "type": { ".validate": "newData.val().matches(/^(entrada|salida|alta|baja|ajuste)$/)" },
+          "rack": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "delta": { ".validate": "newData.isNumber()" },
+          "count": { ".validate": "newData.isNumber()" },
+          "t": { ".validate": "newData.val() === now" },
+          "$otro": { ".validate": false }
+        }
+      }
+    }
+  }
+}

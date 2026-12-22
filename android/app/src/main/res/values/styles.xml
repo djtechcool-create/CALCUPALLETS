@@ -1,0 +1,8 @@
+<resources>
+    <color name="poste">#12305c</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/poste</item>
+        <item name="android:navigationBarColor">@color/poste</item>
+        <item name="android:windowBackground">@color/poste</item>
+    </style>
+</resources>

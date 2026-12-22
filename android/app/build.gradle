@@ -1,0 +1,26 @@
+plugins { id "com.android.application" version "8.7.3" }
+
+android {
+    namespace "com.calcupallets.app"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.calcupallets.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    // La llave no va en el repositorio porque es público. Ver README.
+    def llave = System.getenv("CALCU_KEYSTORE")
+    if (llave) {
+        signingConfigs {
+            release {
+                storeFile file(llave)
+                storePassword System.getenv("CALCU_KEYSTORE_PASS")
+                keyAlias "calcupallets"
+                keyPassword System.getenv("CALCU_KEYSTORE_PASS")
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.release
+    }
+}
